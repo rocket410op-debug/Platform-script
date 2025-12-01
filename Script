@@ -1,0 +1,101 @@
+local player =  game.Players.LocalPlayer
+local heightUp = 120
+local originalY = nil
+local platform = nil
+local followPlatform = false
+
+local gui = Instance.new("ScreenGui", player:WaitForChild("PlayerGui"))
+local frame = Instance.new("Frame", gui)
+frame.Size = UDim2.new(0, 250, 0, 180)
+frame.Position = UDim2.new(0.5, -125, 0.5, -90)
+frame.BackgroundColor3 = Color3.new(0.1, 0.1, 0.1)
+
+local title = Instance.new("TextLabel", frame)
+title.Size = UDim2.new(1, 0, 0, 30)
+title.BackgroundTransparency = 1
+title.Text = "Lamb's ui"
+title.TextColor3 = Color3.new(1, 1, 1)
+title.TextScaled = true
+
+local upButton = Instance.new("TextButton", frame)
+upButton.Size = UDim2.new(1, -20, 0, 40)
+upButton.Position = UDim2.new(0, 10, 0, 40)
+upButton.Text = "Up"
+upButton.TextScaled = true
+
+local downButton = Instance.new("TextButton", frame)
+downButton.Size = UDim2.new(1, -20, 0, 40)
+downButton.Position = UDim2.new(0, 10, 0, 85)
+downButton.Text = "Down"
+downButton.TextScaled = true
+
+local toggleButton = Instance.new("TextButton", frame)
+toggleButton.Size = UDim2.new(1, -20, 0, 40)
+toggleButton.Position = UDim2.new(0, 10, 0, 130)
+toggleButton.Text = "Shrink"
+toggleButton.TextScaled = true
+
+local small = false
+
+toggleButton.MouseButton1Click:Connect(function()
+    if not small then
+        frame.Size = UDim2.new(0, 120, 0, 60)
+        toggleButton.Text = "Expand"
+        title.Visible = false
+        upButton.Visible = false
+        downButton.Visible = false
+        small = true
+    else
+        frame.Size = UDim2.new(0, 250, 0, 180)
+        toggleButton.Text = "Shrink"
+        title.Visible = true
+        upButton.Visible = true
+        downButton.Visible = true
+        small = false
+    end
+end)
+
+upButton.MouseButton1Click:Connect(function()
+    local char = player.Character
+    if char and char:FindFirstChild("HumanoidRootPart") then
+        local hrp = char.HumanoidRootPart
+        originalY = hrp.Position.Y
+        hrp.CFrame = CFrame.new(hrp.Position.X, heightUp, hrp.Position.Z)
+
+        if not platform then
+            platform = Instance.new("Part")
+            platform.Size = Vector3.new(10, 1, 10)
+            platform.Color = Color3.new(1, 1, 1)
+            platform.Material = Enum.Material.Neon
+            platform.Anchored = true
+            platform.CastShadow = false
+            platform.Parent = workspace
+        end
+
+        platform.CFrame = CFrame.new(hrp.Position.X, heightUp - 3, hrp.Position.Z)
+        followPlatform = true
+
+        task.spawn(function()
+            while followPlatform and platform do
+                local hrp = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+                if hrp then
+                    platform.CFrame = CFrame.new(hrp.Position.X, heightUp - 3, hrp.Position.Z)
+                end
+                task.wait(0.03)
+            end
+        end)
+    end
+end)
+
+downButton.MouseButton1Click:Connect(function()
+    local char = player.Character
+    if char and char:FindFirstChild("HumanoidRootPart") and originalY then
+        local hrp = char.HumanoidRootPart
+        hrp.CFrame = CFrame.new(hrp.Position.X, originalY, hrp.Position.Z)
+    end
+    if platform then
+        platform:Destroy()
+        platform = nil
+    end
+    followPlatform = false
+end)
